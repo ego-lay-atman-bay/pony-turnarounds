@@ -150,8 +150,8 @@ class BatchRenderer:
             full_2d_output = self.output_folder/pony_id/f'{pony_id}_2d.png'
             portrait_output = self.output_folder/pony_id/f'{pony_id}_portrait.png'
 
-            self.crop_game_image(pony_obj.get('Icon', {}).get('Url', ''), full_2d_output)
-            self.crop_game_image(pony_obj.get('Shop', {}).get('Icon', ''), portrait_output)
+            self.crop_game_image(pony_obj.get('Shop', {}).get('Icon', ''), full_2d_output)
+            self.crop_game_image(pony_obj.get('Icon', {}).get('Url', ''), portrait_output)
 
             images = [output]
             if full_2d_output.exists():
