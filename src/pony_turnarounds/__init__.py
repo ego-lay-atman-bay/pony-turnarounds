@@ -63,6 +63,13 @@ def main() -> None:
         help = 'Change the log level',
     )
 
+    argparser.add_argument(
+        '-d', '--dry-run',
+        dest = 'dry_run',
+        action = 'store_true',
+        help = "Only print list of ponies that would render",
+    )
+
     args = argparser.parse_args()
 
     logging.basicConfig(
@@ -72,7 +79,7 @@ def main() -> None:
     try:
 
 
-        ponies: list[str] = args.ponies
+        ponies: list[str] = []
         game_folder = Path(args.game_folder)
 
         gameobjectdata = GameObjectData(game_folder/'gameobjectdata.xml')
@@ -80,10 +87,17 @@ def main() -> None:
         if args.range:
             ponies.extend(get_pony_range(args.range[0], args.range[1], gameobjectdata))
         
-        ponies = list(set(ponies))
+        for pony in args.ponies:
+            pony: str
+            if pony not in ponies:
+                ponies.append(pony)
 
         if not ponies:
             raise ValueError('No ponies to render')
+
+        if args.dry_run:
+            print('\n'.join(ponies))
+            return
 
 
         renderer = BatchRenderer(
@@ -114,7 +128,7 @@ def get_pony_range(start: str, end: str, gameobjectdata: GameObjectData):
 
     if start_index > end_index:
         ponies.reverse()
-    
+
     return ponies
 
 if __name__ == "__main__":
