@@ -213,8 +213,10 @@ class DiscordBot:
             view.stop()
             try:
                 await message.edit(
-                    content = f"No response in time, choosing {engine}",
                     view = view,
+                )
+                await message.reply(
+                    content = f"No response in time, choosing {engine}",
                 )
 
             except discord.HTTPException:
