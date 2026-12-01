@@ -193,7 +193,7 @@ class DiscordBot:
         )
 
         message = await channel.send( # type: ignore
-            content = "Which engine to use?",
+            content = f"<@{user}> Which engine to use?",
             file = discord.File(preview),
             view = view,
         )
