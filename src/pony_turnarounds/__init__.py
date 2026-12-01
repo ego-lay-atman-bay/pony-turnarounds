@@ -10,6 +10,8 @@ from .batch_renderer import BatchRenderer
 
 
 def main() -> None:
+    default_config = Path(__file__).parent.parent.parent/'config.yaml'
+    
     argparser = ArgumentParser()
 
     argparser.add_argument(
@@ -70,15 +72,26 @@ def main() -> None:
         help = "Only print list of ponies that would render",
     )
 
+    argparser.add_argument(
+        '-c', '--config',
+        dest = 'config',
+        help = 'Set a custom config path',
+        type = Path,
+        default = default_config,
+    )
+
     args = argparser.parse_args()
 
     logging.basicConfig(
         level = logging.getLevelNamesMapping().get(args.log_level.upper(), logging.INFO),
     )
 
+    config_path: Path = args.config
+
+    if not config_path.is_file():
+        raise FileNotFoundError(f"Config file '{config_path}' does not exist")
+
     try:
-
-
         ponies: list[str] = []
         game_folder = Path(args.game_folder)
 
@@ -95,10 +108,6 @@ def main() -> None:
         if not ponies:
             raise ValueError('No ponies to render')
 
-        if args.dry_run:
-            print('\n'.join(ponies))
-            return
-
 
         renderer = BatchRenderer(
             ponies = ponies,
@@ -106,8 +115,13 @@ def main() -> None:
             output = args.output,
             discord_post = not args.no_discord_post,
             wiki_upload = not args.no_wiki_upload,
-            config_path = 'config.yaml',
+            config_path = config_path,
         )
+        if args.dry_run:
+            print('\n'.join(renderer.ponies))
+            print(f'output: {renderer.output_folder}')
+            return
+
         renderer.start()
     except Exception as e:
         if logging.getLogger().level < logging.INFO:

@@ -38,9 +38,16 @@ class Config(BaseModel):
     discord: DiscordConfig = Field(default_factory = DiscordConfig)
     wiki: WikiConfig = Field(default_factory = WikiConfig)
 
+    base_folder: Path | None = None
+
 def load_config(input_file: str | Path) -> Config:
+    input_file = Path(input_file)
+    
     with open(input_file, 'r', encoding = 'utf-8') as file:
         data = yaml.safe_load(file)
     
     config = Config.model_validate(data)
+    if not config.base_folder:
+        config.base_folder = input_file.parent
+    
     return config

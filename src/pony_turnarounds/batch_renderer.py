@@ -51,7 +51,7 @@ class BatchRenderer:
         if output:
             self.config.render.output = str(output)
         
-        self.output_folder = Path(self.config.render.output)
+        self.output_folder = (self.config.base_folder or Path()) / self.config.render.output
 
         if self.output_folder.is_file():
             raise NotADirectoryError(f'Output folder must be directory {self.output_folder}')
