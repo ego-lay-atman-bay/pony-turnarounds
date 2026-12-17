@@ -146,9 +146,6 @@ class PonyRenderer:
 
         if self.config.render.ask_review:
             scene: bpy.types.Scene = bpy.context.scene
-            scene.render.engine = 'CYCLES'  # type: ignore[reportAttributeAccessIssue]
-            review_path = Path(bpy.app.tempdir)/f'{self.pony}_review.png'
-            scene.render.filepath = str(review_path)
             scene.render.image_settings.media_type = 'IMAGE'
             scene.render.image_settings.file_format = 'PNG'
             scene.render.image_settings.color_mode = 'RGBA'
@@ -157,13 +154,22 @@ class PonyRenderer:
 
             scene.frame_set(self.config.render.review_frame)
 
+            scene.render.engine = 'CYCLES'  # type: ignore[reportAttributeAccessIssue]
+            cycles_review = Path(bpy.app.tempdir)/f'{self.pony}_review_cycles.png'
+            scene.render.filepath = str(cycles_review)
             bpy.ops.render.render(write_still = True)
+
+            scene.render.engine = 'BLENDER_EEVEE'  # type: ignore[reportAttributeAccessIssue]
+            eevee_preview = Path(bpy.app.tempdir)/f'{self.pony}_review_eevee.png'
+            scene.render.filepath = str(eevee_preview)
+            bpy.ops.render.render(write_still = True)
+
 
             engine: RenderEngine = 'CYCLES'
 
             if self.bot and self.config.discord.review_channel and self.config.discord.approver_user:
                 reviewed_engine = self.bot.ask_render_engine(
-                    review_path,
+                    [cycles_review, eevee_preview],
                     self.config.discord.review_channel,
                     self.config.discord.approver_user,
                     timeout = self.config.discord.preview_timeout or 30,
@@ -171,7 +177,7 @@ class PonyRenderer:
 
                 engine = reviewed_engine if reviewed_engine else 'CYCLES'
             else:
-                open_file(review_path)
+                open_file(cycles_review)
                 engine = 'CYCLES' if input("Use CYCLES (Y/n)? ").lower() not in ['n', 'no', 'f', 'false'] else 'BLENDER_EEVEE'
         
         scene.render.engine = engine # type: ignore[reportAttributeAccessIssue]

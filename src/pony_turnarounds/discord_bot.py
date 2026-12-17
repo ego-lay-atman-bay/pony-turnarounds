@@ -164,7 +164,7 @@ class DiscordBot:
     
     def ask_render_engine(
         self,
-        preview: str | Path,
+        preview: Sequence[str | Path],
         channel: int,
         user: int,
         timeout: float = 30,
@@ -176,7 +176,7 @@ class DiscordBot:
 
     async def _ask_render_engine(
         self,
-        preview: str | Path,
+        preview: Sequence[str | Path],
         channel_id: int,
         user: int,
         timeout: float = 30,
@@ -194,7 +194,7 @@ class DiscordBot:
 
         message = await channel.send( # type: ignore
             content = f"<@{user}> Which engine to use?",
-            file = discord.File(preview),
+            files = [discord.File(f) for f in preview],
             view = view,
         )
 
